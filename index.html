@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0E1116">
+<title>Bike connection test</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Bike connection test</h1>
+
+  <p class="alert" id="unsupported" hidden>This browser can't use Bluetooth. Open this page in Chrome on your Android phone or tablet.</p>
+  <p class="alert" id="btOff" hidden>Bluetooth looks turned off. Turn it on, then connect.</p>
+  <p class="alert" id="locked" hidden>The bike connected but sent a lock message instead of ride data. That's the newer Echelon firmware. Tap "Copy test report" below and send it to Claude.</p>
+
+  <section class="row lime" id="bikeRow" data-state="idle">
+    <div><h2>Echelon EX-5</h2><p id="bikeStatus" role="status">Not connected</p></div>
+    <button id="bikeButton">Connect</button>
+    <button class="link" id="bikeAll">Bike not in the list? Show all devices</button>
+  </section>
+  <section class="row blue" id="watchRow" data-state="idle">
+    <div><h2>Pixel Watch</h2><p id="watchStatus" role="status">Not connected</p></div>
+    <button id="watchButton">Connect</button>
+    <button class="link" id="watchAll">Watch not in the list? Show all devices</button>
+  </section>
+
+  <section class="numbers">
+    <div class="lime big"><h2>Cadence</h2><p><b id="cadence">–</b> rpm</p></div>
+    <div class="blue"><h2>Heart rate</h2><p><b id="heart">–</b> bpm</p></div>
+    <div class="orange"><h2>Resistance</h2><p><b id="resistance">–</b> of 32</p></div>
+  </section>
+
+  <section class="panel orange">
+    <h2>Set resistance</h2>
+    <div class="buttons">
+      <button id="down" aria-label="Resistance down one">−</button>
+      <button data-level="5">5</button>
+      <button data-level="10">10</button>
+      <button data-level="15">15</button>
+      <button id="up" aria-label="Resistance up one">+</button>
+    </div>
+    <p id="resistanceNote" role="status"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Test ride <span id="checkCount">0 of 5 done</span></h2>
+    <ol id="checks">
+      <li id="check-bike"><span class="name">Connect the bike</span><span class="state"></span></li>
+      <li id="check-cadence"><span class="name">Pedal until cadence shows</span><span class="state"></span></li>
+      <li id="check-resistance"><span class="name">Turn the knob until resistance shows</span><span class="state"></span></li>
+      <li id="check-set"><span class="name">Tap 10 or + and feel the bike change</span><span class="state"></span></li>
+      <li id="check-heart"><span class="name">Connect the watch and see heart rate</span><span class="state"></span></li>
+    </ol>
+    <button id="copy">Copy test report</button>
+  </section>
+
+  <details class="panel">
+    <summary>If something won't connect</summary>
+    <ul>
+      <li><b>Bike:</b> pedal to wake it. Close QZ and Echelon's app on every device, because the bike takes one connection at a time.</li>
+      <li><b>Watch:</b> swipe down from the clock face, tap Connected Fitness, then Connect. Accept the request on the watch.</li>
+      <li>Keep this page on screen while you ride. Chrome can drop Bluetooth when it's in the background.</li>
+    </ul>
+  </details>
+  <details class="panel" id="logBox">
+    <summary>Raw Bluetooth messages</summary>
+    <pre id="log" tabindex="0"></pre>
+  </details>
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
