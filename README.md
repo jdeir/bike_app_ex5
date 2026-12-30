@@ -1,5 +1,7 @@
 # Echelon app
 
+Open it at https://jdeir.github.io/bike_app_ex5/
+
 A web page for Chrome on Android that connects to an Echelon EX-5 and a heart rate watch over Bluetooth.
 This first version is a connection test: live cadence, resistance and heart rate, and resistance control.
 
