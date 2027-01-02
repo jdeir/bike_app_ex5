@@ -2,6 +2,7 @@ import { bike, watch, session, discard, finish, nudge, pauseOrResume, setAuto, s
 import { isOnTarget } from '../ride.js';
 import { totalSeconds } from '../workouts.js';
 import { watts } from '../power.js';
+import { getMax, zoneOf, ZONES } from '../zones.js';
 import { ask, clock, count, esc, show } from '../ui.js';
 
 const WARN_SECONDS = 10; // the "next block" strip lights up this long before the change
@@ -10,20 +11,21 @@ const TRAIL_SECONDS = 60;
 export default function ride(root) {
   const { workout } = session.ride;
   const total = totalSeconds(workout);
+  const max = getMax();
   const top = Math.max(...workout.blocks.map((b) => b.level));
   root.innerHTML = `
     <header class="between"><span>${esc(workout.name)}</span>
-      <span class="dots"><i class="lime" id="bikeDot">Bike</i><i class="blue" id="watchDot">Watch</i></span>
+      <span class="dots"><i class="cadence" id="bikeDot">Bike</i><i class="heart" id="watchDot">Watch</i></span>
       <b><span id="position"></span> <small>/ ${clock(total)}</small></b></header>
     <h1><span id="block"></span> <span id="left"></span></h1>
     <p id="next"></p>
-    <section class="panel lime" id="cadencePanel">
+    <section class="panel cadence" id="cadencePanel">
       <div class="between"><h2>Cadence</h2><span id="target"></span></div>
       <div class="between"><p><b id="cadence"></b> rpm</p><strong id="advice"></strong></div>
       <svg viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="Cadence over the last minute against the target range">
         <rect x="0" width="300" id="band"></rect><path id="trail"></path></svg>
     </section>
-    <section class="panel orange" id="levelPanel">
+    <section class="panel resistance" id="levelPanel">
       <div class="between"><h2>Resistance</h2><label>Auto <input type="checkbox" id="auto"></label></div>
       <div class="level"><button id="down" aria-label="Resistance down one">−</button><b id="level"></b>
         <button id="up" aria-label="Resistance up one">+</button></div>
@@ -31,8 +33,8 @@ export default function ride(root) {
     </section>
     <section class="tiles">
       <div><h2>Watts</h2><b id="watts"></b></div>
-      <div class="blue"><h2>Heart</h2><b id="heart"></b></div>
-      <div class="orange"><h2>Streak</h2><b id="streak"></b></div>
+      <div id="heartTile"><h2 id="zone"></h2><b id="heart"></b><p class="strip" aria-hidden="true">${ZONES.map((_, i) => `<i>${i + 1}</i>`).join('')}</p></div>
+      <div class="resistance"><h2>Streak</h2><b id="streak"></b></div>
     </section>
     <div class="profile timeline" aria-hidden="true">${workout.blocks
       .map((b) => `<i style="flex-grow:${b.seconds};height:${Math.round((b.level / top) * 100)}%"></i>`).join('')}<u id="marker"></u></div>
@@ -65,6 +67,7 @@ export default function ride(root) {
 
     text('cadence', show(rpm));
     text('target', `Target ${block.low}–${block.high}`);
+    $('cadencePanel').classList.toggle('off', r.state === 'riding' && rpm !== null && !isOnTarget(rpm, block));
     text('advice', r.state !== 'riding' || rpm === null ? ''
       : isOnTarget(rpm, block) ? 'On target' : rpm < block.low ? 'Speed up' : 'Ease off');
     drawTrail(r);
@@ -80,6 +83,10 @@ export default function ride(root) {
 
     text('watts', show(watts(rpm, bike.level)));
     text('heart', show(watch.live));
+    const zone = zoneOf(watch.live, max);
+    text('zone', zone ? `Heart zone ${zone}` : 'Heart');
+    $('heartTile').className = zone ? `z${zone}` : '';
+    [...root.querySelectorAll('.strip i')].forEach((chip, i) => chip.classList.toggle('on', i + 1 === zone));
     text('streak', clock(r.streak));
     $('bikeDot').classList.toggle('on', bike.connected);
     $('watchDot').classList.toggle('on', watch.connected);

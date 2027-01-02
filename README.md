@@ -12,7 +12,10 @@ There is no build step. Any HTTPS host works. Chrome only allows Bluetooth over 
 - `js/ride.js`: the ride clock, blocks and one sample per second. It also fills in time when Chrome froze the page.
 - `js/session.js`: ties the devices to the ride, keeps a safety copy, and saves the ride at the end.
 - `js/power.js`: estimates. The bike sends only cadence and resistance, so watts, calories and distance are calculated.
+- `js/zones.js`: heart rate zones. `js/progress.js`: the calendar, records and what each ride achieved.
 - `js/store.js`, `js/export.js`: storage, and TCX and CSV files.
 - `js/screens/`: one file per screen.
+
+The look is inspired by [Red Rock](https://red-rock-bike.vercel.app/), which also supplied the zone names, limits and colors. The desert picture is original.
 
 Run the tests with `npm test`.
